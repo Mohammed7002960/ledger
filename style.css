@@ -1,0 +1,315 @@
+:root {
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --primary: #3880ff;
+    --success: #10b981;
+    --danger: #ef4444;
+    --text-main: #f8fafc;
+    --text-dim: #94a3b8;
+    --accent: #6366f1;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Tajawal', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    overflow: hidden; /* Prevent body scroll, use screen scroll */
+    height: 100vh;
+    width: 100vw;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* Navigation */
+.top-nav {
+    background: rgba(30, 41, 59, 0.8);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    z-index: 100;
+}
+
+.top-nav h1 {
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.icon-btn {
+    background: var(--primary);
+    color: white;
+    border: none;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 15px rgba(56, 128, 255, 0.3);
+}
+
+/* Screens */
+.screen {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    padding-bottom: 100px; /* Space for the fixed footer */
+    display: none;
+    animation: fadeIn 0.3s ease;
+}
+
+.screen.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Dashboard Stats */
+.stats-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: var(--card-bg);
+    padding: 15px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.stat-card span {
+    font-size: 0.8rem;
+    color: var(--text-dim);
+    display: block;
+    margin-bottom: 5px;
+}
+
+.stat-card h2 {
+    font-size: 1.1rem;
+}
+
+.stat-card.debit h2 { color: var(--success); }
+.stat-card.credit h2 { color: var(--danger); }
+
+/* Search Bar */
+.search-bar input {
+    width: 100%;
+    background: var(--card-bg);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px 15px;
+    border-radius: 12px;
+    color: white;
+    margin-bottom: 20px;
+    outline: none;
+}
+
+/* Client List */
+.client-item {
+    background: var(--card-bg);
+    padding: 15px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgba(255, 255, 255, 0.03);
+    transition: transform 0.2s;
+}
+
+.client-item:active {
+    transform: scale(0.98);
+    background: #2d3a4f;
+}
+
+.client-name { font-weight: 700; }
+.client-balance { font-size: 0.9rem; font-weight: 800; }
+
+/* Ledger Screen */
+.ledger-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.back-btn-circle {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+}
+
+.back-btn-circle:active {
+    background: var(--primary);
+}
+
+.client-info {
+    margin-right: 10px;
+}
+
+.client-info h2 { font-size: 1.2rem; }
+.client-info p { color: var(--text-dim); font-size: 0.8rem; }
+
+.wa-btn {
+    margin-right: auto;
+    background: #25d366;
+    border: none;
+    padding: 8px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+}
+
+.ledger-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.action-btn {
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    color: white;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.debit-btn { background: var(--success); }
+.credit-btn { background: var(--danger); }
+
+.transaction-history {
+    background: rgba(30, 41, 59, 0.5);
+    border-radius: 16px;
+    min-height: 200px;
+    padding: 10px;
+}
+
+.trans-item {
+    padding: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    justify-content: space-between;
+}
+
+.trans-info { display: flex; flex-direction: column; }
+.trans-date { font-size: 0.7rem; color: var(--text-dim); }
+.trans-desc { font-size: 0.8rem; margin-top: 2px; }
+
+.trans-amount-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.trans-share-btn {
+    background: rgba(37, 211, 102, 0.2);
+    border: none;
+    color: #25d366;
+    padding: 5px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+}
+
+.ledger-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--card-bg);
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.footer-stats span { font-size: 0.8rem; color: var(--text-dim); }
+.footer-stats h3 { font-size: 1.1rem; }
+
+.report-btn {
+    background: var(--accent);
+    color: white;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 10px;
+    font-weight: 700;
+}
+
+/* Modals */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+}
+
+.modal {
+    background: var(--card-bg);
+    width: 100%;
+    max-width: 400px;
+    padding: 25px;
+    border-radius: 20px;
+    animation: modalIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal h3 { margin-bottom: 20px; text-align: center; }
+
+.modal input, .modal textarea {
+    width: 100%;
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px;
+    border-radius: 10px;
+    color: white;
+    margin-bottom: 15px;
+    outline: none;
+}
+
+.modal-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.primary-btn { background: var(--primary); border: none; padding: 12px; border-radius: 10px; color: white; font-weight: 700; }
+.secondary-btn { background: #334155; border: none; padding: 12px; border-radius: 10px; color: white; }

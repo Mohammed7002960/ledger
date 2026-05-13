@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حسابي الخاص</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#0f172a">
+</head>
+<body>
+    <div id="app">
+        <!-- Navigation Bar -->
+        <nav class="top-nav">
+            <h1 id="screen-title">العملاء والحسابات</h1>
+            <button id="add-client-btn" class="icon-btn">+</button>
+        </nav>
+
+        <!-- Main Dashboard Screen -->
+        <div id="dashboard-screen" class="screen active">
+            <div class="stats-container">
+                <div class="stat-card debit">
+                    <span>إجمالي لِي (مدين)</span>
+                    <h2 id="total-debit">0.00</h2>
+                </div>
+                <div class="stat-card credit">
+                    <span>إجمالي عَلَي (دائن)</span>
+                    <h2 id="total-credit">0.00</h2>
+                </div>
+            </div>
+
+            <div class="search-bar">
+                <input type="text" id="client-search" placeholder="بحث عن عميل...">
+            </div>
+
+            <div class="client-list" id="client-list">
+                <!-- Clients will appear here -->
+            </div>
+        </div>
+
+        <!-- Client Ledger Screen (Hidden initially) -->
+        <div id="ledger-screen" class="screen">
+            <div class="ledger-header">
+                <button id="back-to-dashboard" class="back-btn-circle">←</button>
+                <div class="client-info">
+                    <h2 id="current-client-name">اسم العميل</h2>
+                    <p id="current-client-phone"></p>
+                </div>
+                <button id="whatsapp-btn" class="wa-btn">💬 ملخص</button>
+            </div>
+
+            <div class="ledger-actions">
+                <button class="action-btn debit-btn" onclick="openTransactionModal('Debit')">أطلبُه (مدين) +</button>
+                <button class="action-btn credit-btn" onclick="openTransactionModal('Credit')">يطلبُني (دائن) -</button>
+            </div>
+
+            <div class="transaction-history" id="transaction-list">
+                <!-- Transactions appear here -->
+            </div>
+
+            <div class="ledger-footer no-capture" style="height: auto; min-height: 80px; flex-direction: column; align-items: stretch; gap: 10px;">
+                <div class="footer-stats" id="multi-balance-container" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-around; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 5px;">
+                    <!-- Multiple balances will appear here -->
+                </div>
+                <button id="save-report-img" class="report-btn" style="width: 100%;">تقرير كشف الحساب 🖼️</button>
+            </div>
+        </div>
+
+        <!-- Modals -->
+        <div id="modal-overlay" class="modal-overlay">
+            <!-- Add Client Modal -->
+            <div id="add-client-modal" class="modal">
+                <h3>إضافة عميل/حساب جديد</h3>
+                <input type="text" id="new-client-name" placeholder="اسم العميل">
+                <input type="tel" id="new-client-phone" placeholder="رقم الواتساب">
+                <input type="text" id="new-client-currency" placeholder="نوع العملة (مثال: ريال يمني)" list="currency-list">
+                <datalist id="currency-list">
+                    <option value="ريال يمني">
+                    <option value="ريال سعودي">
+                    <option value="دولار أمريكي">
+                </datalist>
+                <div class="modal-btns">
+                    <button id="save-client-confirm" class="primary-btn">حفظ</button>
+                    <button onclick="closeModals()" class="secondary-btn">إلغاء</button>
+                </div>
+            </div>
+
+            <div id="transaction-modal" class="modal">
+                <h3 id="transaction-modal-title">إضافة عملية</h3>
+                <input type="date" id="trans-date">
+                <select id="trans-currency" class="modal-input" style="background: #0f172a; color: white; border: 1px solid rgba(255, 255, 255, 0.1); width: 100%; padding: 12px; border-radius: 10px; margin-bottom: 15px;">
+                    <option value="ريال يمني">ريال يمني</option>
+                    <option value="ريال سعودي">ريال سعودي</option>
+                    <option value="دولار أمريكي">دولار أمريكي</option>
+                </select>
+                <input type="number" id="trans-amount" placeholder="المبلغ">
+                <input type="text" id="trans-op-type" placeholder="نوع العملية (سلفة، سداد، مشتريات...)" list="op-type-list">
+                <datalist id="op-type-list">
+                    <option value="سلفة">
+                    <option value="سداد">
+                    <option value="مشتريات">
+                    <option value="مبيعات">
+                    <option value="دفعة من الحساب">
+                </datalist>
+                <textarea id="trans-desc" placeholder="تفاصيل إضافية (اختياري)"></textarea>
+                <div class="modal-btns">
+                    <button id="save-trans-confirm" class="primary-btn">حفظ العملية</button>
+                    <button onclick="closeModals()" class="secondary-btn">إلغاء</button>
+                </div>
+            </div>
+
+            <!-- Image Preview Modal -->
+            <div id="image-preview-modal" class="modal" style="max-width: 90%; text-align: center; display: none;">
+                <h3 id="preview-modal-title">معاينة المستند</h3>
+                <p id="preview-hint" style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">إذا لم يعمل زر الحفظ، اضغط مطولاً على الصورة لحفظها.</p>
+                <div style="max-height: 60vh; overflow: auto; margin-bottom: 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                    <img id="preview-image" src="" style="width: 100%; display: block; user-select: auto; -webkit-user-select: auto; touch-action: auto;">
+                </div>
+                <div class="modal-btns" style="grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <button id="download-image-btn" class="primary-btn" style="font-size: 0.9rem; padding: 12px 5px;">فتح في جوجل 🌐</button>
+                    <button id="share-image-btn" class="primary-btn" style="background: #25d366; font-size: 0.9rem; padding: 12px 5px;">مشاركة سريعة 📤</button>
+                    <button onclick="closeModals()" class="secondary-btn" style="grid-column: span 2; padding: 10px;">إغلاق ❌</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden Print Area for High-Quality Reports -->
+    <div id="print-area" style="position: fixed; top: -9999px; left: -9999px; width: 800px; background: white; color: black; padding: 40px; font-family: 'Tajawal', sans-serif; display: block; z-index: -100;">
+        <h1 style="text-align: center; color: #1e3a8a; margin-bottom: 5px;">حسابي الخاص</h1>
+        <h2 style="text-align: center; color: #1e3a8a; margin-bottom: 20px; font-size: 24px; border-bottom: 2px solid #1e3a8a; padding-bottom: 10px;">كشف حساب تفصيلي</h2>
+        
+        <div style="display: flex; justify-content: space-between; margin-bottom: 30px; font-size: 18px; background: #f3f4f6; padding: 15px; border-radius: 8px;">
+            <div><strong>اسم العميل:</strong> <span id="print-client-name"></span></div>
+            <div><strong>العملة:</strong> <span id="print-currency"></span></div>
+            <div><strong>التاريخ:</strong> <span id="print-date"></span></div>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 16px; text-align: right;">
+            <thead>
+                <tr style="background: #1e3a8a; color: white;">
+                    <th style="padding: 12px; border: 1px solid #ddd;">التاريخ</th>
+                    <th style="padding: 12px; border: 1px solid #ddd;">البيان</th>
+                    <th style="padding: 12px; border: 1px solid #ddd;">مدين (+)</th>
+                    <th style="padding: 12px; border: 1px solid #ddd;">دائن (-)</th>
+                </tr>
+            </thead>
+            <tbody id="print-transaction-list">
+                <!-- Transactions rows -->
+            </tbody>
+        </table>
+
+        <div style="display: flex; justify-content: flex-end;">
+            <div style="background: #f8fafc; border: 2px solid #1e3a8a; padding: 15px 30px; border-radius: 8px; text-align: center;">
+                <span style="font-size: 18px; color: #64748b; display: block; margin-bottom: 5px;">الرصيد النهائي والحالة</span>
+                <strong id="print-final-balance" style="font-size: 24px; color: #1e3a8a;">0.00</strong>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 40px; font-size: 14px; color: #94a3b8;">
+            هذا كشف حساب آلي معتمد من النظام ولا يحتاج إلى توقيع
+        </div>
+    </div>
+
+    <!-- Hidden Area for Single Transaction Receipt (Voucher) -->
+    <div id="single-receipt-area" style="position: fixed; top: -9999px; left: -9999px; width: 600px; background: white; color: black; padding: 30px; font-family: 'Tajawal', sans-serif; display: block; z-index: -100; border: 2px solid #1e3a8a; border-radius: 15px;">
+        <h1 style="text-align: center; color: #1e3a8a; margin-bottom: 5px;">حسابي الخاص</h1>
+        <h2 id="receipt-title" style="text-align: center; color: white; background: #1e3a8a; margin-bottom: 25px; font-size: 22px; padding: 10px; border-radius: 8px;">إشعار عملية مالية</h2>
+        
+        <table style="width: 100%; border-collapse: collapse; font-size: 18px; text-align: right; line-height: 2;">
+            <tr>
+                <td style="width: 30%; font-weight: bold; color: #64748b; border-bottom: 1px solid #eee; padding: 10px;">التاريخ:</td>
+                <td id="receipt-date" style="border-bottom: 1px solid #eee; padding: 10px; font-weight: bold;"></td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; color: #64748b; border-bottom: 1px solid #eee; padding: 10px;">اسم العميل:</td>
+                <td id="receipt-client" style="border-bottom: 1px solid #eee; padding: 10px; font-weight: bold; color: #1e3a8a; font-size: 20px;"></td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; color: #64748b; border-bottom: 1px solid #eee; padding: 10px;">المبلغ:</td>
+                <td id="receipt-amount" style="border-bottom: 1px solid #eee; padding: 10px; font-weight: 900; font-size: 24px;"></td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; color: #64748b; border-bottom: 1px solid #eee; padding: 10px;">نوع العملية:</td>
+                <td id="receipt-type" style="border-bottom: 1px solid #eee; padding: 10px; font-weight: bold;"></td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; color: #64748b; border-bottom: 1px solid #eee; padding: 10px;">البيان التفصيلي:</td>
+                <td id="receipt-desc" style="border-bottom: 1px solid #eee; padding: 10px;"></td>
+            </tr>
+        </table>
+
+        <div style="text-align: center; margin-top: 30px; font-size: 14px; color: #94a3b8; border-top: 2px dashed #ccc; padding-top: 15px;">
+            هذا إشعار إلكتروني معتمد تم إصداره آلياً من النظام
+        </div>
+    </div>
+
+    <script src="html2canvas.min.js"></script>
+    <script src="app.js"></script>
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('sw.js');
+        }
+    </script>
+</body>
+</html>
