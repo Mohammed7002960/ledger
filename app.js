@@ -55,35 +55,8 @@ function closeModals() {
 function openImagePreviewModal(imageSrc, fileName, blob) {
     document.getElementById('preview-image').src = imageSrc;
     
-    // 1. Save as PDF (The ONLY reliable way in file:/// mode)
-    const shareBtn = document.getElementById('share-image-btn');
-    shareBtn.innerText = 'حفظ كـ PDF ومشاركة 📄';
-    shareBtn.style.background = '#3880ff';
-    shareBtn.onclick = () => {
-        const printWindow = window.open('', '_blank');
-        if (printWindow) {
-            printWindow.document.write(`<img src="${imageSrc}" style="width:100%;" onload="window.print();window.close();">`);
-            printWindow.document.close();
-        } else {
-            alert('يرجى السماح بالنوافذ المنبثقة من إعدادات المتصفح.');
-        }
-    };
-
-    // 2. Direct View for Long Press (Fallback for saving as image)
-    const copyBtn = document.getElementById('copy-image-btn');
-    copyBtn.innerText = 'فتح الصورة للحفظ اليدوي 🖼️';
-    copyBtn.onclick = () => {
-        const newWindow = window.open();
-        if (newWindow) {
-            newWindow.document.write(`<body style="margin:0;"><img src="${imageSrc}" style="width:100%;"></body>`);
-        } else {
-            alert('اضغط مطولاً على الصورة الظاهرة أمامك الآن في التطبيق واختر "حفظ".');
-        }
-    };
-
-    // 3. Try Direct Save (Might work on some devices)
+    // 1. Direct Save (Image)
     const downloadBtn = document.getElementById('download-image-btn');
-    downloadBtn.innerText = 'محاولة حفظ مباشر 📥';
     downloadBtn.onclick = () => {
         const a = document.createElement('a');
         a.href = imageSrc;
@@ -91,6 +64,31 @@ function openImagePreviewModal(imageSrc, fileName, blob) {
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
+    };
+    
+    // 2. Share / PDF Fallback
+    const shareBtn = document.getElementById('share-image-btn');
+    shareBtn.onclick = async () => {
+        // Try native share first
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([blob], fileName, { type: 'image/png' })] })) {
+            try {
+                await navigator.share({
+                    files: [new File([blob], fileName, { type: 'image/png' })],
+                    title: 'إشعار مالي',
+                    text: 'مرفق لكم المستند.'
+                });
+                return;
+            } catch (err) { console.log('Native share failed, using fallback'); }
+        }
+        
+        // Fallback: Open print dialog (Save as PDF on most mobile devices)
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            printWindow.document.write(`<body style="margin:0;"><img src="${imageSrc}" style="width:100%;" onload="window.print();window.close();"></body>`);
+            printWindow.document.close();
+        } else {
+            alert('يرجى الضغط مطولاً على الصورة لحفظها أو مشاركتها.');
+        }
     };
 
     modalOverlay.style.display = 'flex';
