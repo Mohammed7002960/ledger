@@ -111,15 +111,14 @@
             </div>
 
             <!-- Image Preview Modal -->
-            <div id="image-preview-modal" class="modal" style="max-width: 90%; text-align: center; display: none;">
+            <div id="image-preview-modal" class="modal" style="max-width: 95%; text-align: center; display: none;">
                 <h3 id="preview-modal-title">معاينة المستند</h3>
-                <p id="preview-hint" style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">إذا لم يعمل زر الحفظ، اضغط مطولاً على الصورة لحفظها.</p>
-                <div style="max-height: 60vh; overflow: auto; margin-bottom: 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
-                    <img id="preview-image" src="" style="width: 100%; display: block; user-select: auto; -webkit-user-select: auto; touch-action: auto;">
+                <div style="max-height: 55vh; overflow: auto; margin-bottom: 15px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">
+                    <img id="preview-image" src="" style="width: 100%; display: block;">
                 </div>
                 <div class="modal-btns" style="grid-template-columns: 1fr 1fr; gap: 10px;">
-                    <button id="download-image-btn" class="primary-btn" style="font-size: 0.9rem; padding: 12px 5px;">فتح في جوجل 🌐</button>
-                    <button id="share-image-btn" class="primary-btn" style="background: #25d366; font-size: 0.9rem; padding: 12px 5px;">مشاركة سريعة 📤</button>
+                    <button id="download-image-btn" class="primary-btn" style="font-size: 0.85rem; padding: 12px 5px;">حفظ الصورة 📥</button>
+                    <button id="share-image-btn" class="primary-btn" style="background: #25d366; font-size: 0.85rem; padding: 12px 5px;">مشاركة / PDF 📤</button>
                     <button onclick="closeModals()" class="secondary-btn" style="grid-column: span 2; padding: 10px;">إغلاق ❌</button>
                 </div>
             </div>
